@@ -3,7 +3,7 @@ import { useState } from "react";
 import {
   ArrowUpRight, ArrowRight, Menu, X, Globe2, Bot, Instagram, PanelsTopLeft,
   Check, Sparkles, Target, Users, Award, ChevronDown, MessageCircle, Mail,
-  MoveUpRight, Zap, Layers3
+  Zap, Layers3
 } from "lucide-react";
 
 const phone = "351934269644";
