@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
 import {
   ArrowUpRight, ArrowRight, Menu, X, Globe2, Bot, Instagram, PanelsTopLeft,
   Check, Sparkles, Target, Users, Award, ChevronDown, MessageCircle, Mail,
@@ -8,6 +9,7 @@ import {
 
 const phone = "351934269644";
 const whatsapp = (message: string) => `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
 const emails = ["juanmatheussilvac@gmail.com", "leticiaferro98@gmail.com"];
 
 const services = [
@@ -59,19 +61,32 @@ function Brand({ light = false }: { light?: boolean }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
+  const [showIntro, setShowIntro] = useState(true);
+
   const [form, setForm] = useState({ nome: "", empresa: "", email: "", telefone: "", servico: "Criação de Websites", descricao: "" });
   const [formError, setFormError] = useState("");
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowIntro(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const submitForm = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     if (!form.nome.trim() || !form.email.trim() || !form.servico || !form.descricao.trim()) {
-      setFormError("Preenche os campos obrigatórios antes de continuar."); return;
+      setFormError("Preenche os campos obrigatórios antes de continuar.");
+      return;
     }
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      setFormError("Introduz um endereço de email válido."); return;
+      setFormError("Introduz um endereço de email válido.");
+      return;
     }
+
     setFormError("");
     const message = `Olá! Gostaria de solicitar um orçamento à NORYQ.\n\nNome: ${form.nome}\nEmpresa: ${form.empresa || "Não indicado"}\nEmail: ${form.email}\nTelefone: ${form.telefone || "Não indicado"}\nServiço: ${form.servico}\nDescrição: ${form.descricao}`;
+
     window.open(whatsapp(message), "_blank", "noopener,noreferrer");
   };
 
@@ -79,6 +94,78 @@ function App() {
   const nav = [["Início", "#inicio"], ["Serviços", "#servicos"], ["Sobre nós", "#sobre"], ["Projetos", "#projetos"], ["Contactos", "#contactos"]];
 
   return <>
+    <style>{`
+      .noryq-intro {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #050505;
+        animation: noryqIntroExit 0.8s ease 1.6s forwards;
+        pointer-events: all;
+      }
+      .noryq-intro-glow {
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.12);
+        filter: blur(65px);
+        animation: noryqGlow 1.8s ease-in-out infinite alternate;
+      }
+      .noryq-intro-logo {
+        position: relative;
+        z-index: 1;
+        width: 105px;
+        height: 105px;
+        object-fit: contain;
+        opacity: 0;
+        transform: scale(0.65);
+        animation: noryqLogoEnter 1s cubic-bezier(.2,.8,.2,1) 0.15s forwards;
+      }
+      .noryq-intro-name {
+        position: relative;
+        z-index: 1;
+        color: #fff;
+        font-family: inherit;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: 9px;
+        padding-left: 9px;
+        opacity: 0;
+        animation: noryqNameEnter 0.8s ease 0.65s forwards;
+      }
+      @keyframes noryqLogoEnter {
+        to { opacity: 1; transform: scale(1); }
+      }
+      @keyframes noryqNameEnter {
+        to { opacity: 1; }
+      }
+      @keyframes noryqGlow {
+        from { opacity: 0.45; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1.2); }
+      }
+      @keyframes noryqIntroExit {
+        to { opacity: 0; visibility: hidden; pointer-events: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .noryq-intro, .noryq-intro-logo, .noryq-intro-name, .noryq-intro-glow {
+          animation-duration: 0.01ms;
+          animation-delay: 0ms;
+        }
+      }
+    `}</style>
+
+    {showIntro && <div className="noryq-intro" aria-label="NORYQ">
+      <div className="noryq-intro-glow"></div>
+      <img className="noryq-intro-logo" src="/noryq-symbol.png" alt="NORYQ" />
+      <span className="noryq-intro-name">NORYQ</span>
+    </div>}
+
     <header className="header">
       <div className="container nav-wrap">
         <Brand />
@@ -220,15 +307,17 @@ function App() {
       <div className="container">
         <div className="footer-main"><div className="footer-about"><Brand light/><p>Soluções digitais pensadas para empresas que querem evoluir, simplificar e chegar mais longe.</p><a className="footer-instagram" href="https://www.instagram.com/noryq_/" target="_blank" rel="noreferrer"><Instagram size={17}/> Instagram <ArrowUpRight size={14}/></a></div>
           <div className="footer-col"><h4>Explorar</h4>{nav.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</div>
-          <div className="footer-col"><h4>Serviços</h4>{services.map(s => <a key={s.id} href={`#${s.id === "websites" ? "servicos" : "servicos"}`}>{s.title}</a>)}</div>
+          <div className="footer-col"><h4>Serviços</h4>{services.map(s => <a key={s.id} href="#servicos">{s.title}</a>)}</div>
           <div className="footer-col"><h4>Contactos</h4><a href={whatsapp("Olá! Gostaria de falar com a NORYQ.")} target="_blank" rel="noreferrer">WhatsApp: +351 934 269 644</a>{emails.map(email => <a key={email} href={`mailto:${email}`}>{email}</a>)}</div>
         </div>
         <div className="footer-bottom"><span>© 2026 NORYQ. Todos os direitos reservados.</span><span>NORYQ — Soluções digitais para empresas que querem evoluir.</span><a href="#inicio">Voltar ao início ↑</a></div>
       </div>
     </footer>
+
     <a className="floating-wa" href={whatsapp("Olá! Gostaria de falar com a NORYQ.")} target="_blank" rel="noreferrer" aria-label="Contactar a NORYQ pelo WhatsApp"><MessageCircle size={21}/></a>
   </>;
 }
 
 export default App;
+
 
